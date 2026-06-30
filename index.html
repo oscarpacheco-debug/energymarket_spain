@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Market Spain - papernest</title>
+<style>
+:root {
+  --pp: #5A52FF; --pp-l: #ECEAFF; --pp-d: #3D36CC;
+  --gr: #0FC4B2; --gr-l: #E7F9F7;
+  --ye: #FFB81D; --ye-l: #FFF7E8;
+  --pk: #FD6C93; --pk-l: #FFF0F4;
+  --bl: #4C89FF; --bl-l: #DBE7FF;
+  --n1: #F7F7F9; --n2: #EEEFF2; --n4: #B0B3C0; --n6: #63697F; --n9: #111827;
+  --wh: #FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',-apple-system,sans-serif;background:var(--n1);color:var(--n9);font-size:14px;line-height:1.6}
+
+.hdr{background:var(--pp);padding:24px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:200}
+.hdr-logo{width:36px;height:36px;flex-shrink:0}
+.hdr-text{color:#fff}
+.hdr-title{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:1px}
+
+.phase-bar{display:flex;background:var(--wh);border-bottom:1px solid var(--n2);position:sticky;top:84px;z-index:190;overflow-x:auto}
+.phase-tab{flex:1;min-width:130px;padding:14px 10px;text-align:center;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;font-family:inherit}
+.phase-tab:hover{background:var(--n1)}
+.phase-tab.on{border-bottom-color:var(--pp);background:var(--pp-l)}
+.phase-num{font-size:10px;font-weight:700;color:var(--n4);text-transform:uppercase;letter-spacing:.4px}
+.phase-tab.on .phase-num{color:var(--pp)}
+.phase-name{font-size:12.5px;font-weight:700;color:var(--n9);margin-top:2px}
+
+.main{max-width:880px;margin:0 auto;padding:28px 24px 80px}
+.phase-panel{display:none}
+.phase-panel.on{display:block}
+
+.intro{font-size:14.5px;color:var(--n6);margin-bottom:20px;line-height:1.7}
+.intro strong{color:var(--n9)}
+
+.sample-banner{display:flex;gap:10px;background:var(--ye-l);border-left:3px solid var(--ye);border-radius:9px;padding:12px 16px;margin-bottom:24px;font-size:12.5px;color:#7A5500;line-height:1.55}
+.sample-banner b{color:#7A5500}
+
+.section{margin-bottom:28px}
+.section-title{font-size:16px;font-weight:800;color:var(--n9);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--pp);color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+
+.block{background:var(--wh);border-radius:14px;padding:20px 22px;margin-bottom:14px;border:1px solid var(--n2)}
+.block-title{font-size:14px;font-weight:700;color:var(--n9);margin-bottom:10px}
+.block-body{font-size:13.5px;color:var(--n6);line-height:1.65}
+.block-body b{color:var(--n9)}
+
+.criteria-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.criteria-item{background:var(--n1);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--n9);display:flex;align-items:flex-start;gap:8px}
+.criteria-item .ic{flex-shrink:0;font-size:14px}
+
+.topic-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.topic-chip{background:var(--pp-l);color:var(--pp);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+
+/* Energy type sub-nav (electricity / gas) */
+.energy-subnav{display:flex;gap:8px;margin-bottom:18px}
+.esub-btn{flex:1;border:1.5px solid var(--n2);background:var(--wh);border-radius:11px;padding:12px 14px;cursor:pointer;font-family:inherit;text-align:left;transition:all .12s}
+.esub-btn:hover{border-color:var(--pp)}
+.esub-btn.on{border-color:var(--pp);background:var(--pp-l)}
+.esub-icon{font-size:18px;margin-bottom:4px}
+.esub-name{font-size:13.5px;font-weight:800;color:var(--n9)}
+.esub-tag{font-size:11px;color:var(--n6);margin-top:1px}
+.esub-group{display:none}
+.esub-group.on{display:block}
+
+/* Tariff comparison cards */
+.tariff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.tariff-card{border-radius:14px;padding:18px;border:2px solid transparent}
+.tc-regulated{background:var(--pp-l);border-color:var(--pp)}
+.tc-free{background:var(--gr-l);border-color:var(--gr)}
+.tc-indexed{background:var(--ye-l);border-color:var(--ye)}
+.tariff-name{font-size:14px;font-weight:800;margin-bottom:4px}
+.tc-regulated .tariff-name{color:var(--pp-d)}
+.tc-free .tariff-name{color:#0a6b64}
+.tc-indexed .tariff-name{color:#7A5500}
+.tariff-desc{font-size:12px;color:var(--n6);margin-bottom:10px;line-height:1.5}
+.tariff-includes{font-size:11.5px;color:var(--n9)}
+.tariff-includes div{padding:3px 0}
+
+/* Price breakdown stacked bar */
+.breakdown-wrap{background:var(--wh);border-radius:14px;border:1px solid var(--n2);padding:20px 22px;margin-bottom:16px}
+.breakdown-bar{display:flex;height:46px;border-radius:8px;overflow:hidden;margin:14px 0}
+.bb-segment{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer;transition:opacity .15s}
+.bb-segment:hover{opacity:.85}
+.breakdown-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.bl-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--n6)}
+.bl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.bl-pvpc-note{display:inline-block;font-size:9px;font-weight:700;background:var(--n2);color:var(--n6);border-radius:4px;padding:1px 5px;margin-left:4px}
+
+/* Concept dictionary cards */
+.concept-card{background:var(--wh);border-radius:11px;border:1px solid var(--n2);padding:13px 16px;margin-bottom:8px}
+.concept-term{font-size:13.5px;font-weight:700;color:var(--n9);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.concept-unit{font-size:10.5px;font-weight:600;color:var(--n4);background:var(--n1);border-radius:5px;padding:1px 6px}
+.concept-desc{font-size:12.5px;color:var(--n6);margin-top:5px;line-height:1.5}
+
+/* TUR profile selector */
+.tur-profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tur-profile-card{border-radius:11px;padding:13px;border:1.5px solid var(--n2);background:var(--wh);cursor:pointer;text-align:center;transition:all .12s}
+.tur-profile-card:hover{border-color:var(--bl)}
+.tur-profile-card.on{border-color:var(--bl);background:var(--bl-l)}
+.tur-profile-name{font-size:12px;font-weight:700;color:var(--n9)}
+.tur-profile-range{font-size:10.5px;color:var(--n6);margin-top:2px}
+
+/* TUR history chart */
+.tur-chart-wrap{background:var(--wh);border-radius:14px;border:1px solid var(--n2);padding:20px;margin-bottom:16px}
+.tur-legend{display:flex;gap:14px;margin-bottom:10px}
+.tur-legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--n6)}
+.tur-legend-dot{width:10px;height:10px;border-radius:3px}
+
+/* Historical chart (electricity) */
+.chart-wrap{background:var(--wh);border-radius:14px;border:1px solid var(--n2);padding:20px;margin-bottom:16px;overflow-x:auto}
+.chart-svg-container{min-width:900px}
+.event-tooltip{position:fixed;background:var(--n9);color:#fff;border-radius:8px;padding:10px 13px;font-size:12px;max-width:260px;line-height:1.5;pointer-events:none;z-index:1000;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.event-tooltip b{display:block;margin-bottom:3px;color:var(--gr-l)}
+.chart-hint{font-size:11.5px;color:var(--n4);text-align:center;margin-top:8px}
+
+/* Tax timeline */
+.tax-timeline{display:flex;flex-direction:column;gap:0}
+.tax-step{display:flex;gap:14px;padding:10px 0;position:relative}
+.tax-step:not(:last-child)::before{content:'';position:absolute;left:13px;top:34px;bottom:-6px;width:2px;background:var(--n2)}
+.tax-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;z-index:1}
+.tax-content{flex:1;padding-top:2px}
+.tax-content b{display:block;font-size:13.5px;color:var(--n9);margin-bottom:2px}
+.tax-content span{font-size:12.5px;color:var(--n6);line-height:1.5}
+
+/* Bono social table */
+.bono-table{width:100%;border-collapse:collapse;background:var(--wh);border-radius:12px;overflow:hidden;border:1px solid var(--n2)}
+.bono-table th{background:var(--n1);padding:10px 14px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--n6)}
+.bono-table td{padding:11px 14px;font-size:13px;color:var(--n9);border-top:1px solid var(--n1)}
+.bono-pct{font-weight:700}
+.bono-pct.vuln{color:#7A5500}
+.bono-pct.severe{color:#991B1B}
+.bono-pct.none{color:var(--n6)}
+
+/* Time period bands P1 P2 P3 */
+.period-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.period-card{border-radius:11px;padding:14px}
+.pp1{background:#FEF2F2}
+.pp2{background:var(--ye-l)}
+.pp3{background:var(--gr-l)}
+.period-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.pp1 .period-label{color:#991B1B}
+.pp2 .period-label{color:#7A5500}
+.pp3 .period-label{color:#0a6b64}
+.period-name{font-size:13px;font-weight:700;color:var(--n9);margin-bottom:6px}
+.period-desc{font-size:11.5px;color:var(--n6);line-height:1.5}
+
+/* Consumption explorer */
+.appliance-cat-bar{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.ccat-btn{flex-shrink:0;border:1.5px solid var(--n2);background:var(--wh);border-radius:18px;padding:6px 13px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--n6);font-family:inherit;transition:all .12s}
+.ccat-btn:hover{border-color:var(--pp);color:var(--pp)}
+.ccat-btn.on{background:var(--pp);border-color:var(--pp);color:#fff}
+.appliance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.appliance-card{background:var(--wh);border:1px solid var(--n2);border-radius:11px;padding:14px 16px;cursor:pointer;transition:all .12s}
+.appliance-card:hover{border-color:var(--pp);box-shadow:0 2px 10px rgba(90,82,255,.08)}
+.appliance-card.selected{border-color:var(--pp);background:var(--pp-l)}
+.appliance-name{font-size:12.5px;font-weight:700;color:var(--n9);margin-bottom:4px}
+.appliance-kwh{font-size:16px;font-weight:800;color:var(--pp)}
+.appliance-kwh span{font-size:11px;font-weight:600;color:var(--n6)}
+
+.compare-bars-wrap{background:var(--wh);border-radius:14px;border:1px solid var(--n2);padding:20px 22px;margin-top:16px}
+.compare-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.compare-bar-label{width:170px;font-size:12px;color:var(--n9);font-weight:600;flex-shrink:0;text-align:right}
+.compare-bar-track{flex:1;background:var(--n1);border-radius:6px;height:26px;position:relative;overflow:hidden}
+.compare-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;transition:width .3s}
+
+.link-card{display:flex;align-items:center;gap:10px;background:var(--wh);border:1px solid var(--n2);border-radius:10px;padding:13px 16px;margin-bottom:10px;text-decoration:none;transition:all .12s}
+.link-card:hover{border-color:var(--pp);background:var(--pp-l)}
+.link-icon{font-size:17px;flex-shrink:0}
+.link-text{font-size:13px;color:var(--n9);font-weight:600}
+.link-text span{display:block;font-size:11.5px;color:var(--n6);font-weight:400;margin-top:1px}
+
+.excel-note{display:flex;gap:10px;background:var(--bl-l);border-left:3px solid var(--bl);border-radius:9px;padding:13px 16px;margin-top:16px;font-size:12.5px;color:#1D5FCC;line-height:1.55}
+.excel-note b{color:#1D5FCC}
+
+/* Source directory */
+.source-grid{display:flex;flex-direction:column;gap:10px}
+.source-card{background:var(--wh);border:1px solid var(--n2);border-radius:13px;padding:16px 18px}
+.source-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.source-badge{font-size:11px;font-weight:800;border-radius:7px;padding:4px 10px;flex-shrink:0}
+.source-name{font-size:14px;font-weight:800;color:var(--n9)}
+.source-publishes{font-size:12px;color:var(--n6);margin-bottom:10px;line-height:1.55}
+.source-examples{display:flex;flex-wrap:wrap;gap:6px}
+.source-ex-chip{background:var(--n1);border-radius:7px;padding:4px 10px;font-size:11px;color:var(--n9)}
+
+/* Bill decomposition slider-like demo */
+.decomp-wrap{background:var(--wh);border-radius:14px;border:1px solid var(--n2);padding:20px 22px;margin-bottom:16px}
+.decomp-slider-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.decomp-slider{flex:1}
+.decomp-slider-val{font-size:18px;font-weight:800;color:var(--pp);min-width:90px;text-align:right}
+.decomp-bars{display:flex;flex-direction:column;gap:10px}
+.decomp-row{display:flex;align-items:center;gap:10px}
+.decomp-label{width:140px;font-size:12px;color:var(--n9);font-weight:600;flex-shrink:0}
+.decomp-track{flex:1;background:var(--n1);border-radius:6px;height:24px;overflow:hidden}
+.decomp-fill{height:100%;border-radius:6px;transition:width .25s}
+.decomp-val{width:90px;text-align:right;font-size:12px;font-weight:700;color:var(--n9)}
+
+/* Power (potencia) demo */
+.power-demo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.power-stat-card{border-radius:12px;padding:16px 18px}
+.psc-a{background:var(--ye-l)}
+.psc-b{background:var(--gr-l)}
+.power-stat-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.psc-a .power-stat-label{color:#7A5500}
+.psc-b .power-stat-label{color:#0a6b64}
+.power-stat-value{font-size:22px;font-weight:800;color:var(--n9)}
+.power-stat-sub{font-size:11.5px;color:var(--n6);margin-top:4px}
+
+@media(max-width:640px){
+  .tariff-grid,.period-grid,.power-demo{grid-template-columns:1fr}
+  .tur-profile-grid{grid-template-columns:repeat(2,1fr)}
+  .energy-subnav{flex-direction:column}
+  .main{padding:20px 16px}
+  .compare-bar-label,.decomp-label{width:100px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <svg class="hdr-logo" viewBox="0 0 302 302" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="302" height="302" rx="151" fill="white" opacity="0.15"/>
+    <path d="M161.506 57.0209C128.584 57.0209 101.472 82.6075 99.2588 115.524C99.2588 116.216 99.2588 117.046 99.2588 117.737V231.84C99.2588 239.17 105.069 244.979 112.4 244.979C119.731 244.979 125.541 239.17 125.541 231.84V119.95C125.541 99.4809 142.417 83.299 162.198 83.299C181.978 83.299 198.854 100.172 198.854 119.95C198.854 139.728 181.978 156.463 162.198 156.463C154.866 156.463 149.056 162.272 149.056 169.602C149.056 176.932 154.866 182.741 162.198 182.741C195.811 182.741 225.136 154.25 225.136 119.812C225.136 85.3736 195.119 57.0209 161.506 57.0209Z" fill="white"/>
+  </svg>
+  <div class="hdr-text">
+    <div class="hdr-title">Energy Market - Spain</div>
+    <div class="hdr-sub">Electricity and gas: tariffs, taxes, data sources - the concepts behind every report</div>
+  </div>
+</div>
+
+<div class="phase-bar" id="phase-bar"></div>
+
+<div class="main">
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 1: MARKET BASICS (electricity + gas) -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel on" id="panel-basics">
+    <div class="intro">Every report we write touches one of these prices somewhere. Before the numbers make sense, the structure needs to. <strong>This is conceptual learning, not a live data source</strong> - see the note at the end of each section for where real numbers live.</div>
+
+    <div class="energy-subnav">
+      <div class="esub-btn on" id="esub-elec" onclick="setEnergyType('elec')">
+        <div class="esub-icon">&#9889;</div>
+        <div class="esub-name">Electricity</div>
+        <div class="esub-tag">PVPC, free market, indexed</div>
+      </div>
+      <div class="esub-btn" id="esub-gas" onclick="setEnergyType('gas')">
+        <div class="esub-icon">&#128293;</div>
+        <div class="esub-name">Gas</div>
+        <div class="esub-tag">TUR, free market</div>
+      </div>
+    </div>
+
+    <!-- ELECTRICITY GROUP -->
+    <div class="esub-group on" id="group-elec">
+      <div class="section">
+        <div class="section-title"><span class="n">1</span>Three ways to buy electricity</div>
+        <div class="tariff-grid">
+          <div class="tariff-card tc-regulated">
+            <div class="tariff-name">PVPC</div>
+            <div class="tariff-desc">The regulated tariff. Price changes hourly based on the wholesale pool, set by the government formula - you can't negotiate it, but you also can't be overcharged relative to the market.</div>
+            <div class="tariff-includes">
+              <div>&#9989; Energy price (hourly)</div>
+              <div>&#9989; Peajes (access tolls)</div>
+              <div>&#9989; Cargos (system charges)</div>
+              <div>&#9989; Capacity cost</div>
+            </div>
+          </div>
+          <div class="tariff-card tc-free">
+            <div class="tariff-name">Free market (ML)</div>
+            <div class="tariff-desc">A fixed or flexible price negotiated with a private supplier. Can be cheaper or more expensive than PVPC depending on the offer and the moment.</div>
+            <div class="tariff-includes">
+              <div>&#9989; Energy price (fixed by contract)</div>
+              <div>&#9989; Peajes (separate line item)</div>
+              <div>&#9989; Cargos (separate line item)</div>
+            </div>
+          </div>
+          <div class="tariff-card tc-indexed">
+            <div class="tariff-name">Indexed</div>
+            <div class="tariff-desc">A free-market contract where the energy price tracks the wholesale pool directly, plus a fixed margin for the supplier. More volatile than PVPC.</div>
+            <div class="tariff-includes">
+              <div>&#9989; Pool price (real-time)</div>
+              <div>&#9989; Supplier margin (fixed)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="n">2</span>What's actually inside the PVPC price</div>
+        <div class="breakdown-wrap">
+          <div class="block-body">PVPC isn't just "the energy price" - it's a bundle. This is why peajes, cargos, and capacity cost are <span class="bl-pvpc-note">already inside PVPC</span> rather than separate items you'd see on a free-market bill.</div>
+          <div class="breakdown-bar" id="breakdown-bar"></div>
+          <div class="breakdown-legend" id="breakdown-legend"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="n">3</span>Time-of-use periods (P1, P2, P3)</div>
+        <div class="block-body" style="margin-bottom:12px">PVPC and many free-market tariffs split the day into three pricing periods. Same appliance, different cost depending on when you run it.</div>
+        <div class="period-grid">
+          <div class="period-card pp1">
+            <div class="period-label">P1</div>
+            <div class="period-name">Punta (peak)</div>
+            <div class="period-desc">Weekdays 10:00-14:00 and 18:00-22:00. Most expensive period.</div>
+          </div>
+          <div class="period-card pp2">
+            <div class="period-label">P2</div>
+            <div class="period-name">Llano (standard)</div>
+            <div class="period-desc">Weekdays 08:00-10:00, 14:00-18:00, 22:00-00:00. Mid-range pricing.</div>
+          </div>
+          <div class="period-card pp3">
+            <div class="period-label">P3</div>
+            <div class="period-name">Valle (off-peak)</div>
+            <div class="period-desc">Nights, weekends, holidays. Cheapest - this is when EV charging makes sense.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAS GROUP -->
+    <div class="esub-group" id="group-gas">
+      <div class="section">
+        <div class="section-title"><span class="n">1</span>TUR - the regulated gas tariff</div>
+        <div class="block">
+          <div class="block-body">TUR (<b>Tarifa de Último Recurso</b>) is the gas equivalent of PVPC - a regulated, government-set price for natural gas, available only to households below a certain consumption threshold. Unlike PVPC's hourly pricing, TUR is reviewed and updated quarterly.</div>
+        </div>
+        <div class="block">
+          <div class="block-title">Two TUR variants</div>
+          <div class="block-body"><b>TUR.1</b> applies to households with annual consumption below 5,000 kWh (smaller homes, typically cooking and hot water only). <b>TUR.2</b> applies between 5,000 and 50,000 kWh (homes with gas heating too) - and is usually priced slightly lower per kWh, since larger consumption spreads fixed costs further.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="n">2</span>Household profiles used in our models</div>
+        <div class="block-body" style="margin-bottom:0">When sizing the impact of a TUR change, we segment by household profile - this is what turns "TUR went up" into "what it means for someone like you".</div>
+        <div class="tur-profile-grid">
+          <div class="tur-profile-card on" data-profile="small" onclick="setTurProfile('small')">
+            <div class="tur-profile-name">Small home</div>
+            <div class="tur-profile-range">Cooking only, no gas heating</div>
+          </div>
+          <div class="tur-profile-card" data-profile="medium" onclick="setTurProfile('medium')">
+            <div class="tur-profile-name">Medium home</div>
+            <div class="tur-profile-range">Cooking + water heating</div>
+          </div>
+          <div class="tur-profile-card" data-profile="large" onclick="setTurProfile('large')">
+            <div class="tur-profile-name">Large home</div>
+            <div class="tur-profile-range">Cooking + heating, family-sized</div>
+          </div>
+          <div class="tur-profile-card" data-profile="house" onclick="setTurProfile('house')">
+            <div class="tur-profile-name">Chalet / high use</div>
+            <div class="tur-profile-range">Detached house, full gas heating</div>
+          </div>
+        </div>
+        <div id="tur-profile-detail"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="n">3</span>TUR price history (2021-2026)</div>
+        <div class="sample-banner" style="margin-bottom:14px"><span>&#9888;&#65039;</span><div><b>Real historical values</b> - quarterly TUR.1 and TUR.2 variable term, EUR/kWh. Confirm the current quarter's rate in the Excel models before publishing.</div></div>
+        <div class="tur-chart-wrap">
+          <div class="tur-legend">
+            <div class="tur-legend-item"><div class="tur-legend-dot" style="background:#5A52FF"></div>TUR.1 (&lt;5,000 kWh/year)</div>
+            <div class="tur-legend-item"><div class="tur-legend-dot" style="background:#0FC4B2"></div>TUR.2 (5,000-50,000 kWh/year)</div>
+          </div>
+          <div id="tur-chart-container" style="overflow-x:auto"></div>
+          <div class="chart-hint">Hover any point for the exact quarterly rate</div>
+        </div>
+        <div class="block">
+          <div class="block-title">Reading the curve</div>
+          <div class="block-body">TUR followed the same crisis arc as electricity: relatively flat through 2021, climbing through the European gas squeeze into a peak in <b>January 2023</b> (both variants over 0.067 EUR/kWh), then a sharp drop as wholesale gas normalized and tax relief kicked in. 2024-2025 shows the new steady state, noticeably lower than the 2023 peak but still above 2021 levels.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="excel-note"><b>For real, current figures:</b>&nbsp;tariff prices, tax rates, and TUR quarterly updates change with policy and OMIE movements. This page teaches the structure - for actual calculations, use the dedicated Excel models (electricity bill model, PVPC tracker, gas bill model, and the others from the Models project).</div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 2: TAXES -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-taxes">
+    <div class="intro">Three taxes sit on top of every electricity bill, and IVA applies separately to gas too. They've moved a lot since 2021 because of the energy crisis - understanding why helps you read any price chart correctly.</div>
+
+    <div class="sample-banner"><span>&#9888;&#65039;</span><div><b>Sample values for teaching only.</b> Tax rates change with government policy - always confirm current rates in the Excel models before using a number in a report.</div></div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">1</span>The taxes</div>
+      <div id="tax-concept-cards"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">2</span>Why these rates moved so much (2021-2026)</div>
+      <div class="block">
+        <div class="block-body">The government has repeatedly cut these taxes as emergency relief during price spikes, then partially restored them as prices normalized. This back-and-forth is one of the most common newsjacking triggers in our reports - a tax change is itself a story.</div>
+      </div>
+      <div class="tax-timeline">
+        <div class="tax-step"><div class="tax-dot" style="background:var(--pp)">1</div><div class="tax-content"><b>Oct 2021 - first relief package</b><span>IVA cut to 10%, IVPEE suspended as the pool price spiked past historic levels.</span></div></div>
+        <div class="tax-step"><div class="tax-dot" style="background:var(--gr)">2</div><div class="tax-content"><b>Jan 2022 - IEE cut to EU minimum (0.5%)</b><span>Package extended as prices kept climbing into the war-driven crisis.</span></div></div>
+        <div class="tax-step"><div class="tax-dot" style="background:var(--ye)">3</div><div class="tax-content"><b>Jan 2023 - IVA cut to 5%</b><span>Maximum relief reached, the EU minimum rate, as the crisis peaked.</span></div></div>
+        <div class="tax-step"><div class="tax-dot" style="background:var(--pk)">4</div><div class="tax-content"><b>2023-2024 - gradual withdrawal</b><span>IVA stepped back up to 10% as wholesale prices normalized; IEE relief ended.</span></div></div>
+        <div class="tax-step"><div class="tax-dot" style="background:var(--bl)">5</div><div class="tax-content"><b>Mar 2026 - new relief shield</b><span>IVA back down to 10%, IEE to 0.5%, triggered by the Iran-Israel tension pushing gas prices up again.</span></div></div>
+        <div class="tax-step"><div class="tax-dot" style="background:var(--pp)">6</div><div class="tax-content"><b>Jun 2026 - relief ends</b><span>Tax cuts on electricity and gas lifted - check the Excel models for the rate in effect today.</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">3</span>Electricity CPI - the inflation angle</div>
+      <div class="block">
+        <div class="block-title">What it is</div>
+        <div class="block-body">INE publishes the electricity component of the CPI separately from general inflation. This is one of the most reliable recurring angles: comparing the electricity CPI to general CPI, or to wage growth, almost always produces a headline-ready gap.</div>
+      </div>
+      <div class="example-box" style="display:flex;gap:8px;background:var(--bl-l);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#1D5FCC"><b>Example angle:</b>&nbsp;"Electricity prices rise twice as fast as wages in Spain" - cross electricity CPI against ETCL/ICLA wage data for instant real-purchasing-power impact.</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 3: PRICE HISTORY -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-history">
+    <div class="intro">The pool price (what generators are paid) and PVPC (what households pay) have lived through five years of genuine drama. <strong>Every spike here is a newsjacking opportunity we either caught or missed.</strong> Hover or tap any marker for what happened.</div>
+
+    <div class="sample-banner"><span>&#9888;&#65039;</span><div><b>Illustrative trend, not exact historical pricing.</b> The shape and direction of the curve reflects real events; for exact monthly pool/PVPC values, use the PVPC tracker model.</div></div>
+
+    <div class="chart-wrap">
+      <div class="chart-svg-container" id="chart-container"></div>
+      <div class="chart-hint">Hover over a point to see what happened that month &middot; scroll horizontally to see the full timeline</div>
+    </div>
+    <div class="event-tooltip" id="event-tooltip"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 4: BILL ANATOMY -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-bill">
+    <div class="intro">One of the most common reader confusions: "the wholesale price dropped 20%, why didn't my bill drop the same amount?" This section is the answer, and it's a recurring report angle on its own.</div>
+
+    <div class="sample-banner"><span>&#9888;&#65039;</span><div><b>Illustrative proportions, not your actual bill.</b> Use this to understand why a pool change doesn't translate 1:1 to the final bill - for real bill modeling, use the electricity bill Excel model.</div></div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">1</span>Why a 20% pool drop isn't a 20% bill drop</div>
+      <div class="decomp-wrap">
+        <div class="decomp-slider-row">
+          <span style="font-size:12px;color:var(--n6);white-space:nowrap">Pool price change:</span>
+          <input type="range" class="decomp-slider" id="pool-slider" min="-50" max="50" value="-20" oninput="updateDecomp()">
+          <span class="decomp-slider-val" id="pool-slider-val">-20%</span>
+        </div>
+        <div class="decomp-bars" id="decomp-bars"></div>
+        <div class="block-body" style="margin-top:14px" id="decomp-explainer"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">2</span>Contracted power - the hidden saving</div>
+      <div class="block-body" style="margin-bottom:0">Many households pay for more contracted kW than they actually need, on top of what they consume. Power term is a fixed daily charge regardless of usage - lowering it (if your real consumption allows) is one of the few savings that doesn't depend on tariff switching at all.</div>
+      <div class="power-demo">
+        <div class="power-stat-card psc-a">
+          <div class="power-stat-label">Typical oversized contract</div>
+          <div class="power-stat-value">5.75 kW</div>
+          <div class="power-stat-sub">Common default, often more than a small household ever draws at once</div>
+        </div>
+        <div class="power-stat-card psc-b">
+          <div class="power-stat-label">Right-sized for most homes</div>
+          <div class="power-stat-value">3.45-4.6 kW</div>
+          <div class="power-stat-sub">Covers typical simultaneous appliance use without tripping the breaker</div>
+        </div>
+      </div>
+      <div class="example-box" style="display:flex;gap:8px;background:var(--bl-l);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#1D5FCC;margin-top:10px"><b>Report angle:</b>&nbsp;"Thousands of households could save up to X euros a year by lowering their contracted power" - pairs naturally with papernest's own switching/optimization data.</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 5: BONO SOCIAL -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-bono">
+    <div class="intro">The Bono Social is a discount for vulnerable households, applied directly to the regulated PVPC tariff. It comes up constantly in reports about energy poverty.</div>
+
+    <div class="sample-banner"><span>&#9888;&#65039;</span><div><b>Sample discount values.</b> Eligibility criteria and discount percentages are set by government decree and can change - confirm current figures before publishing.</div></div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">1</span>Discount levels</div>
+      <table class="bono-table">
+        <tr><th>Category</th><th>Discount applied</th><th>Who qualifies</th></tr>
+        <tr><td><b>Vulnerable</b></td><td><span class="bono-pct vuln">42.5%</span></td><td>Low-income households meeting baseline criteria</td></tr>
+        <tr><td><b>Vulnerable severe</b></td><td><span class="bono-pct severe">57.5%</span></td><td>Lower-income threshold, larger discount, often combined with social services support</td></tr>
+        <tr><td><b>No bono (reference)</b></td><td><span class="bono-pct none">0.0%</span></td><td>Standard PVPC, no discount</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">2</span>Key mechanics</div>
+      <div class="criteria-grid">
+        <div class="block" style="margin-bottom:0"><div class="block-title">&#9878;&#65039; Discount applies to energy only</div><div class="block-body">The percentage reduces the energy term of the bill, not fixed charges like equipment rental.</div></div>
+        <div class="block" style="margin-bottom:0"><div class="block-title">&#128202; Bonus is capped</div><div class="block-body">There's an annual kWh limit covered by the discount - consumption above that threshold reverts to standard PVPC pricing.</div></div>
+        <div class="block" style="margin-bottom:0"><div class="block-title">&#127968; Only on PVPC</div><div class="block-body">Bono Social only exists within the regulated tariff - a household on the free market isn't eligible regardless of income.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">3</span>Energy poverty - the related angle</div>
+      <div class="block-body">Bono Social eligibility and "energy poverty" aren't the same measure - INE's Living Conditions Survey (ECV) tracks the share of households that report being unable to keep their home at an adequate temperature, which is a broader and often more striking statistic for reports than bono social enrollment alone.</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 6: DATA SOURCES -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-sources">
+    <div class="intro">Knowing <strong>who publishes what, and how often</strong>, is what lets you go from "I have an idea" to "I have a number" in minutes instead of hours. This is the map.</div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">1</span>The official sources</div>
+      <div class="source-grid" id="source-grid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">2</span>Recurring report formats</div>
+      <div class="block-body" style="margin-bottom:12px">Some reports aren't one-off - they're a format you run on a schedule, refreshed with new data each time.</div>
+      <div class="block">
+        <div class="block-title">&#127777;&#65039; Barometro mensual de la luz</div>
+        <div class="block-body">Monthly: this month's pool average, PVPC average, month-over-month and year-over-year change, standard household bill impact, historical ranking, next month's outlook.</div>
+      </div>
+      <div class="block">
+        <div class="block-title">&#128202; Balance anual del precio de la luz</div>
+        <div class="block-body">Yearly: full-year pool average vs the prior year, PVPC evolution, every regulatory change that happened (IVA, escudo), average household spend, European comparison.</div>
+      </div>
+      <div class="block">
+        <div class="block-title">&#9728;&#65039; Barometro verano de la luz</div>
+        <div class="block-body">Seasonal: summer (Jun-Aug) average pool and PVPC, compared against the last 2-3 summers, AC consumption impact, outlook into September.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">3</span>Trigger-based reports (react fast)</div>
+      <div class="block-body" style="margin-bottom:12px">These aren't scheduled - they fire when something specific happens. See the Newsjacking strategy in Full Campaign Flow for how to execute these.</div>
+      <div class="criteria-grid">
+        <div class="criteria-item"><span class="ic">&#9889;</span><span><b>VAT change announced</b> - immediate EUR/month impact calculation</span></div>
+        <div class="criteria-item"><span class="ic">&#128737;&#65039;</span><span><b>New tax shield / relief package</b> - savings vs previous measures</span></div>
+        <div class="criteria-item"><span class="ic">&#128201;</span><span><b>OMIE wholesale price record</b> - historical comparison + cause</span></div>
+        <div class="criteria-item"><span class="ic">&#127757;</span><span><b>Geopolitical crisis</b> - gas price movement + 2022 precedent</span></div>
+        <div class="criteria-item"><span class="ic">&#9878;&#65039;</span><span><b>PVPC regulatory reform</b> - who's affected + free market comparison</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 7: CONSUMPTION REFERENCE -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="phase-panel" id="panel-consumption">
+    <div class="intro">Getting a feel for how much energy different appliances use is what lets you spot a strong angle fast - "charging an EV uses 7x more than a washing machine" is the kind of comparison that becomes a headline.</div>
+
+    <div class="sample-banner"><span>&#9888;&#65039;</span><div><b>Reference values for building intuition, not for billing.</b> Real consumption varies by model, usage pattern, and household. For any report involving real consumption figures, use the Excel models.</div></div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">1</span>Browse by category</div>
+      <div class="appliance-cat-bar" id="appliance-cat-bar"></div>
+      <div class="appliance-grid" id="appliance-grid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="n">2</span>Compare selected appliances</div>
+      <div class="block-body" style="margin-bottom:0">Click appliances above to add them to the comparison below - this is how you build the "X vs Y" angle visually before writing it up.</div>
+      <div class="compare-bars-wrap" id="compare-bars"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// TAB NAVIGATION
+// ─────────────────────────────────────────────────────────────
+const TABS = [
+  { id: "basics", label: "Market basics" },
+  { id: "taxes", label: "Taxes" },
+  { id: "history", label: "Price history" },
+  { id: "bill", label: "Bill anatomy" },
+  { id: "bono", label: "Bono Social" },
+  { id: "sources", label: "Data sources" },
+  { id: "consumption", label: "Consumption ref." }
+];
+
+let activeTab = "basics";
+
+function renderTabBar() {
+  const bar = document.getElementById("phase-bar");
+  bar.innerHTML = TABS.map((p, i) =>
+    `<div class="phase-tab ${p.id===activeTab?'on':''}" onclick="setTab('${p.id}')">
+      <div class="phase-num">Tab ${i+1}</div>
+      <div class="phase-name">${p.label}</div>
+    </div>`
+  ).join("");
+}
+
+function setTab(id) {
+  activeTab = id;
+  renderTabBar();
+  document.querySelectorAll(".phase-panel").forEach(p => p.classList.toggle("on", p.id === "panel-" + id));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderTabBar();
+
+// ─────────────────────────────────────────────────────────────
+// ELECTRICITY / GAS SUB-NAV
+// ─────────────────────────────────────────────────────────────
+let activeEnergyType = "elec";
+
+function setEnergyType(type) {
+  activeEnergyType = type;
+  document.getElementById("esub-elec").classList.toggle("on", type === "elec");
+  document.getElementById("esub-gas").classList.toggle("on", type === "gas");
+  document.getElementById("group-elec").classList.toggle("on", type === "elec");
+  document.getElementById("group-gas").classList.toggle("on", type === "gas");
+  if (type === "gas") renderTurChart();
+}
+
+// ─────────────────────────────────────────────────────────────
+// PVPC BREAKDOWN BAR
+// ─────────────────────────────────────────────────────────────
+const BREAKDOWN = [
+  { label: "Energy (pool-based)", pct: 45, color: "#5A52FF" },
+  { label: "Peajes (access tolls)", pct: 20, color: "#0FC4B2" },
+  { label: "Cargos (system charges)", pct: 18, color: "#FFB81D" },
+  { label: "Capacity cost", pct: 7, color: "#FD6C93" },
+  { label: "Taxes (IVA + IEE)", pct: 10, color: "#4C89FF" }
+];
+
+function renderBreakdown() {
+  const bar = document.getElementById("breakdown-bar");
+  bar.innerHTML = BREAKDOWN.map(b =>
+    `<div class="bb-segment" style="width:${b.pct}%;background:${b.color}" title="${b.label}: ${b.pct}%">${b.pct}%</div>`
+  ).join("");
+  const legend = document.getElementById("breakdown-legend");
+  legend.innerHTML = BREAKDOWN.map(b =>
+    `<div class="bl-item"><div class="bl-dot" style="background:${b.color}"></div>${b.label}</div>`
+  ).join("");
+}
+renderBreakdown();
+
+// ─────────────────────────────────────────────────────────────
+// TUR PROFILES
+// ─────────────────────────────────────────────────────────────
+const TUR_PROFILES = {
+  small: { name: "Small home", desc: "Cooking only, no gas heating. Typically under 5,000 kWh/year - falls under TUR.1.", annual: "&lt; 5,000 kWh/year", tur: "TUR.1" },
+  medium: { name: "Medium home", desc: "Cooking plus water heating. Usually still within TUR.1, near the upper threshold.", annual: "~3,000-5,000 kWh/year", tur: "TUR.1" },
+  large: { name: "Large home", desc: "Cooking, water heating, and gas central heating for a family-sized home. Falls under TUR.2.", annual: "~8,000-15,000 kWh/year", tur: "TUR.2" },
+  house: { name: "Chalet / high use", desc: "Detached house with full gas heating across a larger surface area. Highest consumption bracket, still TUR.2 if under 50,000 kWh/year.", annual: "~15,000-30,000+ kWh/year", tur: "TUR.2" }
+};
+
+function setTurProfile(id) {
+  document.querySelectorAll(".tur-profile-card").forEach(c => c.classList.toggle("on", c.dataset.profile === id));
+  const p = TUR_PROFILES[id];
+  document.getElementById("tur-profile-detail").innerHTML = `
+    <div class="block" style="margin-top:12px">
+      <div class="block-title">${p.name} - ${p.tur}</div>
+      <div class="block-body">${p.desc}<br><b>Typical annual gas consumption:</b> ${p.annual}</div>
+    </div>`;
+}
+setTurProfile("small");
+
+// ─────────────────────────────────────────────────────────────
+// TUR HISTORY CHART
+// ─────────────────────────────────────────────────────────────
+const TUR_HISTORY = [
+  {p:"Jan21",t1:0.0480,t2:0.0403},
+  {p:"Apr21",t1:0.0489,t2:0.0403},
+  {p:"Jul21",t1:0.0499,t2:0.0423},
+  {p:"Oct21",t1:0.0446,t2:0.0412},
+  {p:"Jan22",t1:0.0486,t2:0.0452},
+  {p:"Apr22",t1:0.0531,t2:0.0497},
+  {p:"Jul22",t1:0.0583,t2:0.0549},
+  {p:"Oct22",t1:0.0636,t2:0.0607},
+  {p:"Jan23",t1:0.0704,t2:0.0675},
+  {p:"Apr23",t1:0.0472,t2:0.0419},
+  {p:"Jul23",t1:0.0431,t2:0.0403},
+  {p:"Oct23",t1:0.0467,t2:0.0438},
+  {p:"Jan24",t1:0.0511,t2:0.0481},
+  {p:"Apr24",t1:0.0439,t2:0.0409},
+  {p:"Jul24",t1:0.0439,t2:0.0409},
+  {p:"Oct24",t1:0.0512,t2:0.0501},
+  {p:"Jan25",t1:0.0575,t2:0.0565},
+  {p:"Apr25",t1:0.0438,t2:0.0427},
+  {p:"Jul25",t1:0.0412,t2:0.0402},
+  {p:"Oct25",t1:0.0450,t2:0.0429},
+  {p:"Jan26",t1:0.042596,t2:0.040497},
+  {p:"Apr26",t1:0.038229,t2:0.036130}
+];
+
+function renderTurChart() {
+  const container = document.getElementById("tur-chart-container");
+  if (!container || container.dataset.rendered) return;
+  const w = 760, h = 240;
+  const padL = 50, padR = 20, padT = 20, padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const maxV = 0.08;
+
+  function toPts(key) {
+    return TUR_HISTORY.map((d, i) => {
+      const x = padL + (i / (TUR_HISTORY.length - 1)) * plotW;
+      const y = padT + plotH - (d[key] / maxV) * plotH;
+      return { x, y, ...d };
+    });
+  }
+  const pts1 = toPts("t1");
+  const pts2 = toPts("t2");
+
+  const path1 = pts1.map((p,i) => (i===0?"M":"L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+  const path2 = pts2.map((p,i) => (i===0?"M":"L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+
+  let gridLines = "";
+  for (let v = 0; v <= maxV; v += 0.02) {
+    const y = padT + plotH - (v / maxV) * plotH;
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="#EEEFF2" stroke-width="1"/>`;
+    gridLines += `<text x="${padL-8}" y="${y+4}" font-size="9" fill="#B0B3C0" text-anchor="end">${v.toFixed(2)}</text>`;
+  }
+
+  let xLabels = "";
+  pts1.forEach((p, i) => {
+    if (i % 3 === 0) xLabels += `<text x="${p.x}" y="${h-8}" font-size="9" fill="#B0B3C0" text-anchor="middle">${p.p}</text>`;
+  });
+
+  let markers1 = "", markers2 = "";
+  pts1.forEach((p,i) => { markers1 += `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#5A52FF" stroke="#fff" stroke-width="1" class="tur-marker" data-idx="${i}" data-series="t1" style="cursor:pointer"/>`; });
+  pts2.forEach((p,i) => { markers2 += `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#0FC4B2" stroke="#fff" stroke-width="1" class="tur-marker" data-idx="${i}" data-series="t2" style="cursor:pointer"/>`; });
+
+  container.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    ${gridLines}
+    <path d="${path1}" fill="none" stroke="#5A52FF" stroke-width="2"/>
+    <path d="${path2}" fill="none" stroke="#0FC4B2" stroke-width="2"/>
+    ${markers1}${markers2}
+    ${xLabels}
+  </svg>`;
+  container.dataset.rendered = "1";
+
+  const tooltip = document.getElementById("event-tooltip");
+  container.querySelectorAll(".tur-marker").forEach(el => {
+    el.addEventListener("mouseenter", (ev) => {
+      const idx = +el.dataset.idx;
+      const series = el.dataset.series;
+      const d = TUR_HISTORY[idx];
+      const label = series === "t1" ? "TUR.1" : "TUR.2";
+      tooltip.innerHTML = `<b>${d.p} - ${label}</b>${d[series].toFixed(4)} EUR/kWh`;
+      tooltip.style.display = "block";
+      tooltip.style.left = (ev.clientX + 14) + "px";
+      tooltip.style.top = (ev.clientY - 10) + "px";
+    });
+    el.addEventListener("mousemove", (ev) => {
+      tooltip.style.left = (ev.clientX + 14) + "px";
+      tooltip.style.top = (ev.clientY - 10) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// TAX CONCEPT CARDS
+// ─────────────────────────────────────────────────────────────
+const TAX_CONCEPTS = [
+  { term: "IVA - electricity", unit: "%", desc: "Value-added tax on the electricity bill. Has ranged from 5% (EU minimum, Jan 2023) to 21% (standard rate) depending on relief measures in effect." },
+  { term: "IEE - Impuesto Especial Electricidad", unit: "%", desc: "Special electricity tax. Cut to the EU minimum (0.5%) multiple times during crisis periods, normally higher when no relief is active." },
+  { term: "IVPEE - Impuesto Valor Producción Energía", unit: "%", desc: "Tax on energy production value, paid by generators. Was suspended entirely during the 2021-2022 crisis as an emergency measure." },
+  { term: "IVA - natural gas", unit: "%", desc: "Same logic as electricity IVA, but tracked separately - gas relief measures don't always move in lockstep with electricity ones." }
+];
+
+document.getElementById("tax-concept-cards").innerHTML = TAX_CONCEPTS.map(c => `
+  <div class="concept-card">
+    <div class="concept-term">${c.term} <span class="concept-unit">${c.unit}</span></div>
+    <div class="concept-desc">${c.desc}</div>
+  </div>`).join("");
+
+// ─────────────────────────────────────────────────────────────
+// PRICE HISTORY CHART (electricity, SVG line chart with annotations)
+// ─────────────────────────────────────────────────────────────
+const HISTORY = [
+  {m:"Jan21",v:30,e:"Start of 2021. Post-COVID. Gas still cheap."},
+  {m:"Feb21",v:25,e:"Low pool. Renewable oversupply."},
+  {m:"Mar21",v:28,e:"Spring. Solar and wind active."},
+  {m:"Apr21",v:32,e:"Slight pool increase."},
+  {m:"May21",v:38,e:"Early tension building in European gas markets."},
+  {m:"Jun21",v:55,e:"Pool spikes on gas. Political alarm begins."},
+  {m:"Jul21",v:62,e:"2021 summer record."},
+  {m:"Aug21",v:68,e:"New highs. Political pressure mounts."},
+  {m:"Sep21",v:90,e:"Historic record. Pool briefly tops 200 EUR/MWh."},
+  {m:"Oct21",v:85,e:"First fiscal relief package: IVA to 10%, IVPEE suspended."},
+  {m:"Nov21",v:88,e:"Measures judged insufficient. Pool stays high."},
+  {m:"Dec21",v:95,e:"Record December. Russian gas supply tightens."},
+  {m:"Jan22",v:92,e:"IEE cut to EU minimum (0.5%). Package extended."},
+  {m:"Feb22",v:98,e:"Feb 24: Russia invades Ukraine."},
+  {m:"Mar22",v:115,e:"Absolute 2022 record. Russian gas effectively cut off."},
+  {m:"Apr22",v:100,e:"Brussels activates the Iberian exception mechanism."},
+  {m:"May22",v:80,e:"Iberian exception: gas price cap at 40 EUR/MWh."},
+  {m:"Jun22",v:75,e:"Relative drop thanks to the active exception."},
+  {m:"Jul22",v:78,e:"Summer 2022 under the exception."},
+  {m:"Aug22",v:85,e:"Extreme heatwave. Peak demand."},
+  {m:"Sep22",v:88,e:"Europe in full energy crisis."},
+  {m:"Oct22",v:70,e:"European gas storage at 90%."},
+  {m:"Nov22",v:60,e:"Mild winter. Relative improvement."},
+  {m:"Dec22",v:58,e:"2022 closes. Exception renewed."},
+  {m:"Jan23",v:45,e:"IVA drops to 5% - EU minimum. Maximum relief reached."},
+  {m:"Feb23",v:40,e:"Pool declining progressively."},
+  {m:"Mar23",v:35,e:"Spring. Moderate pool."},
+  {m:"Apr23",v:38,e:"IVA rises 5% to 10%. First withdrawal of relief."},
+  {m:"May23",v:30,e:"Pool returns close to pre-crisis levels."},
+  {m:"Jun23",v:18,e:"Solar oversupply. Pool negative in some hours."},
+  {m:"Jul23",v:25,e:"Reduced IEE ends. Partial return to normal."},
+  {m:"Aug23",v:28,e:"Only the 10% IVA relief remains active."},
+  {m:"Sep23",v:35,e:"September pool rebound."},
+  {m:"Oct23",v:32,e:"Autumn. Stabilizing."},
+  {m:"Nov23",v:38,e:"Mild winter."},
+  {m:"Dec23",v:40,e:"December: full IVA relief ends."},
+  {m:"Jan24",v:28,e:"2024 with no relief measures. New PVPC reform in effect."},
+  {m:"Feb24",v:20,e:"Low pool. Abundant hydro and wind."},
+  {m:"Mar24",v:22,e:"PVPC reform: 55% forward-priced + 45% daily."},
+  {m:"Apr24",v:15,e:"Very low pool. Record exports."},
+  {m:"May24",v:12,e:"Lowest pool since 2020."},
+  {m:"Jun24",v:30,e:"Summer. AC demand rises."},
+  {m:"Jul24",v:42,e:"Heatwave."},
+  {m:"Aug24",v:40,e:"Typical August."},
+  {m:"Sep24",v:35,e:"Back-to-school season."},
+  {m:"Oct24",v:32,e:"Autumn."},
+  {m:"Nov24",v:38,e:"Winter. Gas more expensive."},
+  {m:"Dec24",v:40,e:"2024 closes."},
+  {m:"Jan25",v:35,e:"Estimate - update with OMIE data."},
+  {m:"Feb25",v:28,e:"Mild winter."},
+  {m:"Mar25",v:25,e:"Spring. Solar rising."},
+  {m:"Apr25",v:45,e:"Apr 28: historic Iberian blackout."},
+  {m:"May25",v:38,e:"Combined-cycle plants on paid standby."},
+  {m:"Jun25",v:30,e:"Summer. Renewables strong."},
+  {m:"Jul25",v:42,e:"Heatwave."},
+  {m:"Aug25",v:40,e:"August 2025."},
+  {m:"Sep25",v:33,e:"Back to normal."},
+  {m:"Oct25",v:30,e:"Autumn."},
+  {m:"Nov25",v:36,e:"Winter. Gas pressure."},
+  {m:"Dec25",v:38,e:"2025 closes."},
+  {m:"Jan26",v:55,e:"Iran-Israel tension. Gas prices rise."},
+  {m:"Feb26",v:70,e:"Feb 28: Israel-US strike on Iran."},
+  {m:"Mar26",v:50,e:"Mar 20: anti-crisis shield activated. IVA 10%, IEE 0.5%."},
+  {m:"Apr26",v:42,e:"April electricity CPI: -4.3%."},
+  {m:"May26",v:40,e:"Brussels pressure on PVPC reform."},
+  {m:"Jun26",v:45,e:"Jun 1: electricity and gas tax relief ends - update with real data."},
+  {m:"Jul26",v:48,e:"Update with real OMIE data."}
+];
+
+function renderHistoryChart() {
+  const container = document.getElementById("chart-container");
+  const tooltip = document.getElementById("event-tooltip");
+  const w = Math.max(900, HISTORY.length * 14);
+  const h = 280;
+  const padL = 40, padR = 20, padT = 20, padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const maxV = 120;
+
+  const pts = HISTORY.map((d, i) => {
+    const x = padL + (i / (HISTORY.length - 1)) * plotW;
+    const y = padT + plotH - (d.v / maxV) * plotH;
+    return { x, y, ...d };
+  });
+
+  const pathD = pts.map((p, i) => (i === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+  const areaD = pathD + ` L${pts[pts.length-1].x.toFixed(1)},${(padT+plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT+plotH).toFixed(1)} Z`;
+
+  let gridLines = "";
+  for (let v = 0; v <= maxV; v += 20) {
+    const y = padT + plotH - (v / maxV) * plotH;
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="#EEEFF2" stroke-width="1"/>`;
+    gridLines += `<text x="${padL-8}" y="${y+4}" font-size="10" fill="#B0B3C0" text-anchor="end">${v}</text>`;
+  }
+
+  let xLabels = "";
+  pts.forEach((p, i) => {
+    if (i % 6 === 0) xLabels += `<text x="${p.x}" y="${h-8}" font-size="9" fill="#B0B3C0" text-anchor="middle">${p.m}</text>`;
+  });
+
+  let markers = "";
+  pts.forEach((p, i) => {
+    markers += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#5A52FF" stroke="#fff" stroke-width="1.5" style="cursor:pointer" data-idx="${i}" class="hist-marker"/>`;
+  });
+
+  container.innerHTML = `
+    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      ${gridLines}
+      <path d="${areaD}" fill="#ECEAFF" opacity="0.5"/>
+      <path d="${pathD}" fill="none" stroke="#5A52FF" stroke-width="2"/>
+      ${markers}
+      ${xLabels}
+    </svg>`;
+
+  container.querySelectorAll(".hist-marker").forEach(el => {
+    el.addEventListener("mouseenter", (ev) => {
+      const idx = +el.dataset.idx;
+      const d = HISTORY[idx];
+      tooltip.innerHTML = `<b>${d.m} - pool index ${d.v}</b>${d.e}`;
+      tooltip.style.display = "block";
+      positionTooltip(ev);
+    });
+    el.addEventListener("mousemove", positionTooltip);
+    el.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+    el.addEventListener("click", (ev) => {
+      const idx = +el.dataset.idx;
+      const d = HISTORY[idx];
+      tooltip.innerHTML = `<b>${d.m} - pool index ${d.v}</b>${d.e}`;
+      tooltip.style.display = "block";
+      positionTooltip(ev);
+      setTimeout(() => { tooltip.style.display = "none"; }, 3000);
+    });
+  });
+
+  function positionTooltip(ev) {
+    tooltip.style.left = (ev.clientX + 14) + "px";
+    tooltip.style.top = (ev.clientY - 10) + "px";
+  }
+}
+renderHistoryChart();
+
+// ─────────────────────────────────────────────────────────────
+// BILL DECOMPOSITION SLIDER
+// ─────────────────────────────────────────────────────────────
+const DECOMP_BASE = [
+  { label: "Energy (pool-linked)", base: 45, color: "#5A52FF", movesWithPool: true },
+  { label: "Peajes", base: 20, color: "#0FC4B2", movesWithPool: false },
+  { label: "Cargos", base: 18, color: "#FFB81D", movesWithPool: false },
+  { label: "Capacity + taxes", base: 17, color: "#FD6C93", movesWithPool: false }
+];
+
+function updateDecomp() {
+  const slider = document.getElementById("pool-slider");
+  const poolChange = +slider.value;
+  document.getElementById("pool-slider-val").textContent = (poolChange > 0 ? "+" : "") + poolChange + "%";
+
+  const newEnergy = DECOMP_BASE[0].base * (1 + poolChange / 100);
+  const totalBefore = DECOMP_BASE.reduce((a,b) => a + b.base, 0);
+  const totalAfter = newEnergy + DECOMP_BASE.slice(1).reduce((a,b) => a + b.base, 0);
+  const billChangePct = ((totalAfter - totalBefore) / totalBefore) * 100;
+
+  const wrap = document.getElementById("decomp-bars");
+  const maxVal = Math.max(totalBefore, totalAfter);
+  wrap.innerHTML = DECOMP_BASE.map((d, i) => {
+    const val = i === 0 ? newEnergy : d.base;
+    const pct = (val / maxVal) * 100;
+    return `<div class="decomp-row">
+      <div class="decomp-label">${d.label}</div>
+      <div class="decomp-track"><div class="decomp-fill" style="width:${pct}%;background:${d.color}"></div></div>
+      <div class="decomp-val">${val.toFixed(1)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("decomp-explainer").innerHTML =
+    `A <b>${poolChange > 0 ? '+' : ''}${poolChange}%</b> move in the wholesale pool price only changes the <b>energy</b> portion of the bill (about 45% of the total). Peajes, cargos, capacity cost, and taxes stay fixed. The result: total bill moves by roughly <b>${billChangePct > 0 ? '+' : ''}${billChangePct.toFixed(1)}%</b> - noticeably less than the pool's own swing.`;
+}
+updateDecomp();
+
+// ─────────────────────────────────────────────────────────────
+// DATA SOURCES DIRECTORY
+// ─────────────────────────────────────────────────────────────
+const SOURCES = [
+  { name: "CNMC", color: "pp", publishes: "The energy regulator. Publishes retail market stats (PVPC vs free market share), renewable production and cogeneration data, annual electricity price trends, fuel and LPG prices, and monthly gas statistics.", examples: ["PVPC vs free market %", "Renewables records", "Fuel price trends", "Gas consumption"] },
+  { name: "REE", color: "gr", publishes: "The grid operator. Publishes the monthly electricity demand bulletin, the annual electricity system report, and (via REData) the detailed electricity mix and self-consumption datasets, including a quarterly self-consumption trend report and regional rankings.", examples: ["Demand bulletin", "Renewable mix %", "Self-consumption growth", "Regional rankings"] },
+  { name: "OMIE", color: "ye", publishes: "The wholesale electricity market operator. Publishes the daily spot price, monthly and annual averages, and flags negative price events caused by renewable oversupply - the most timely source for any pool-price newsjacking.", examples: ["Daily spot price", "Monthly average", "Negative prices", "Annual trend"] },
+  { name: "INE", color: "pk", publishes: "The national statistics institute. Publishes the CPI electricity component, the Household Budget Survey, the Living Conditions Survey (energy poverty), the Energy Consumption Survey, wage data, and the territorial Income Atlas for inequality angles.", examples: ["Electricity CPI", "Energy poverty %", "Household energy spend", "Income vs energy cost"] },
+  { name: "MITECO", color: "bl", publishes: "The energy ministry. Publishes TUR (regulated gas tariff) updates and the regulatory announcements behind most trigger-based reports - tax shields, PVPC reforms, and relief packages.", examples: ["TUR quarterly update", "Tax shield announcements", "PVPC reforms"] }
+];
+
+document.getElementById("source-grid").innerHTML = SOURCES.map(s => `
+  <div class="source-card">
+    <div class="source-hdr">
+      <span class="source-badge" style="background:var(--${s.color}-l);color:var(--${s.color}-d, var(--n9))">${s.name}</span>
+    </div>
+    <div class="source-publishes">${s.publishes}</div>
+    <div class="source-examples">${s.examples.map(e => `<span class="source-ex-chip">${e}</span>`).join("")}</div>
+  </div>`).join("");
+
+// ─────────────────────────────────────────────────────────────
+// CONSUMPTION REFERENCE / APPLIANCE EXPLORER
+// ─────────────────────────────────────────────────────────────
+const APPLIANCES = [
+  { name: "A/C split 1x1 (light use)", kwh: 0.8, cat: "cooling" },
+  { name: "A/C split 1x1 (heavy use)", kwh: 1.2, cat: "cooling" },
+  { name: "A/C split 1x1 (all day)", kwh: 1.5, cat: "cooling" },
+  { name: "A/C 2x2 (large home)", kwh: 2.5, cat: "cooling" },
+  { name: "Standing fan", kwh: 0.05, cat: "cooling" },
+  { name: "Washing machine (normal cycle)", kwh: 0.8, cat: "appliances" },
+  { name: "Dishwasher", kwh: 1.1, cat: "appliances" },
+  { name: "Dryer (normal cycle)", kwh: 2.0, cat: "appliances" },
+  { name: "Electric oven (1h)", kwh: 2.0, cat: "appliances" },
+  { name: "Fridge (full month)", kwh: 0.03, cat: "appliances" },
+  { name: "55in LED TV (4h/day, month)", kwh: 0.1, cat: "electronics" },
+  { name: "Electric heater 1500W (8h/day)", kwh: 1.5, cat: "heating" },
+  { name: "Electric heater 1000W (8h/day)", kwh: 1.0, cat: "heating" },
+  { name: "Heat pump split (heating)", kwh: 1.2, cat: "heating" },
+  { name: "Electric blanket (8h night)", kwh: 0.06, cat: "heating" },
+  { name: "EV full charge (40 kWh battery)", kwh: 7.4, cat: "ev" },
+  { name: "EV daily charge (15 kWh/day)", kwh: 7.4, cat: "ev" },
+  { name: "EV charge in off-peak (P3)", kwh: 7.4, cat: "ev" },
+  { name: "Laptop + monitor (8h)", kwh: 0.1, cat: "electronics" },
+  { name: "Desktop tower + monitor (8h)", kwh: 0.35, cat: "electronics" },
+  { name: "PC + lighting + peripherals", kwh: 0.25, cat: "electronics" },
+  { name: "LED bulb 10W (4h/day, month)", kwh: 0.01, cat: "electronics" },
+  { name: "Whole-home lighting (5h/day)", kwh: 0.2, cat: "electronics" }
+];
+
+const APPLIANCE_CATS = [
+  { id: "all", label: "All" },
+  { id: "cooling", label: "Cooling" },
+  { id: "heating", label: "Heating" },
+  { id: "appliances", label: "Appliances" },
+  { id: "electronics", label: "Electronics" },
+  { id: "ev", label: "EV charging" }
+];
+
+let activeApplianceCat = "all";
+let selectedAppliances = [];
+
+function renderApplianceCatBar() {
+  document.getElementById("appliance-cat-bar").innerHTML = APPLIANCE_CATS.map(c =>
+    `<button class="ccat-btn ${c.id===activeApplianceCat?'on':''}" onclick="setApplianceCat('${c.id}')">${c.label}</button>`
+  ).join("");
+}
+
+function setApplianceCat(id) {
+  activeApplianceCat = id;
+  renderApplianceCatBar();
+  renderApplianceGrid();
+}
+
+function renderApplianceGrid() {
+  const filtered = activeApplianceCat === "all" ? APPLIANCES : APPLIANCES.filter(a => a.cat === activeApplianceCat);
+  document.getElementById("appliance-grid").innerHTML = filtered.map(a => {
+    const isSelected = selectedAppliances.includes(a.name);
+    return `<div class="appliance-card ${isSelected?'selected':''}" onclick="toggleAppliance('${a.name.replace(/'/g,"\\'")}')">
+      <div class="appliance-name">${a.name}</div>
+      <div class="appliance-kwh">${a.kwh} <span>kWh</span></div>
+    </div>`;
+  }).join("");
+}
+
+function toggleAppliance(name) {
+  const idx = selectedAppliances.indexOf(name);
+  if (idx === -1) {
+    if (selectedAppliances.length >= 6) { selectedAppliances.shift(); }
+    selectedAppliances.push(name);
+  } else {
+    selectedAppliances.splice(idx, 1);
+  }
+  renderApplianceGrid();
+  renderCompareBars();
+}
+
+function renderCompareBars() {
+  const wrap = document.getElementById("compare-bars");
+  if (selectedAppliances.length === 0) {
+    wrap.innerHTML = `<div style="text-align:center;color:var(--n4);padding:20px;font-size:13px">Click appliances above to compare them here</div>`;
+    return;
+  }
+  const items = selectedAppliances.map(name => APPLIANCES.find(a => a.name === name)).filter(Boolean);
+  const maxKwh = Math.max(...items.map(i => i.kwh), 0.01);
+  const colors = ["#5A52FF","#0FC4B2","#FFB81D","#FD6C93","#4C89FF","#A42DAE"];
+  wrap.innerHTML = items.map((item, i) => {
+    const pct = Math.max((item.kwh / maxKwh) * 100, 6);
+    return `<div class="compare-bar-row">
+      <div class="compare-bar-label">${item.name}</div>
+      <div class="compare-bar-track">
+        <div class="compare-bar-fill" style="width:${pct}%;background:${colors[i % colors.length]}">${item.kwh} kWh</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+renderApplianceCatBar();
+renderApplianceGrid();
+renderCompareBars();
+
+// Ensure correct initial panel visibility
+document.querySelectorAll(".phase-panel").forEach(p => {
+  p.classList.toggle("on", p.id === "panel-" + activeTab);
+});
+</script>
+
+</body>
+</html>
